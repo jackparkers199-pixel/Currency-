@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Money Shop</title>
+<meta name="claude:search" content="A calculator for buying in-game currency on Server 2. Enter the amount in millions, see the price in rupees, and pay by UPI with a button or QR code.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#e9f3ee;--card:#fff;--ink:#10261d;--mute:#52695e;--go:#0b7a4b;--on:#fff;--line:#bcd3c7;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1a15;--card:#152820;--ink:#e6f4ec;--mute:#9bb8aa;--go:#4fd69a;--on:#06251a;--line:#2e4a3d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1a15;--card:#152820;--ink:#e6f4ec;--mute:#9bb8aa;--go:#4fd69a;--on:#06251a;--line:#2e4a3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:1.5rem 1rem}h1{margin:0}p{color:var(--mute);margin:.3rem 0 1rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}
+.in{display:flex;align-items:center;gap:.5rem;font-size:2rem;font-weight:700}
+input{width:100%;min-width:0;font:inherit;padding:.3rem .7rem;border:2px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+output{display:block;font-size:3.2rem;font-weight:800;color:var(--go);margin:.8rem 0;overflow-wrap:anywhere}
+a,button{display:block;width:100%;text-align:center;padding:.85rem;border-radius:10px;font:600 1rem system-ui;margin-top:.6rem;cursor:pointer}
+a{background:var(--go);color:var(--on);text-decoration:none}a[aria-disabled=true]{opacity:.4;pointer-events:none}
+button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#qr{width:196px;margin:1rem auto 0;background:#fff;padding:8px}#qr:empty{display:none}
+</style></head><body><main>
+<h1>Currency</h1><p>Server 2: 1M = ₹4</p>
+<div class="box">
+<label for="m">How much do you want?</label>
+<div class="in"><input id="m" type="number" inputmode="decimal" min="0" step="any" value="10">M</div>
+<output id="o"></output>
+<a id="pay">Pay with UPI app</a>
+<button id="copy" type="button">Copy UPI ID</button>
+<div id="qr"></div>
+<p style="margin:1rem 0 0">UPI ID: <b>charannotfound@fam</b><br>After paying, send the seller your transaction ID (UTR).</p>
+</div></main>
+<script>
+var RATE=4,ID='charannotfound@fam',$=function(i){return document.getElementById(i)};
+function calc(){
+ var m=parseFloat($('m').value),r=m>0?Math.round(m*RATE*100)/100:0;
+ $('o').textContent='₹'+r.toLocaleString('en-IN');
+ $('qr').innerHTML='';
+ if(r<1){$('pay').removeAttribute('href');$('pay').setAttribute('aria-disabled','true');return}
+ var u='upi://pay?pa='+ID+'&pn=Currency&am='+r.toFixed(2)+'&cu=INR&tn='+encodeURIComponent(m+'M currency Server 2');
+ $('pay').href=u;$('pay').setAttribute('aria-disabled','false');
+ if(window.QRCode)new QRCode($('qr'),{text:u,width:180,height:180});
+}
+$('m').oninput=calc;calc();
+$('copy').onclick=function(){
+ var b=this,fail=function(){b.textContent='Press and hold the ID below to copy'};
+ try{navigator.clipboard.writeText(ID).then(function(){b.textContent='UPI ID copied'},fail)}catch(e){fail()}
+};
+</script></body></html>
